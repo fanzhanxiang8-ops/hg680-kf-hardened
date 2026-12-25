@@ -1,0 +1,45 @@
+#!/usr/sbin/nft -f
+# HG680-KF public-hardening firewall (no domain/TLS yet).
+# Policy: drop unsolicited inbound; allow local loopback, established/related,
+# DHCP replies, ICMPv6 essentials; SSH key-only with new-connection rate limit;
+# hg680d HTTP only on ULA. Outbound is allowed.
+
+table inet hg680 {
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iifname "lo" accept
+
+        ct state established,related accept
+        ct state invalid drop
+
+        # DHCPv4 client replies and DHCPv6 replies (router lease renewal).
+        udp sport 67 udp dport 68 accept
+        udp sport 547 udp dport 546 accept
+
+        # IPv6 Neighbor Discovery / RA and essential ICMPv6 errors.
+        icmpv6 type { destination-unreachable, packet-too-big, time-exceeded,
+                      parameter-problem, echo-request,
+                      nd-router-solicit, nd-router-advert, nd-neighbor-solicit,
+                      nd-neighbor-advert } accept
+
+        # SSH administration: LAN IPv4 private/link-local OR IPv6 ULA/link-local only.
+        # Public/global IPv6 SSH is NOT accepted (default drop below).
+        ip saddr { 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 169.254.0.0/16 } tcp dport 22 ct state new limit rate 10/minute burst 5 packets accept
+        ip6 saddr { fd00::/8, fe80::/10 } tcp dport 22 ct state new limit rate 10/minute burst 5 packets accept
+        tcp dport 22 drop
+
+        # hg680d status HTTP only on ULA (bound to [fd00:680::2]:8080).
+        ip6 saddr fd00::/8 tcp dport 8080 accept
+        # Rust management panel is loopback-only (127.0.0.1:8080);
+        # reach it exclusively through an encrypted SSH local port forward.
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}

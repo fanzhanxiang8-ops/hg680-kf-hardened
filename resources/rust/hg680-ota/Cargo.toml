@@ -1,0 +1,14 @@
+[package]
+name = "hg680-ota"
+version = "0.1.0"
+edition = "2021"
+description = "Safe standby-only OTA stager for HG680-KF A/B slots"
+license = "AGPL-3.0-or-later"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+

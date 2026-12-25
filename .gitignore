@@ -1,0 +1,7 @@
+target/
+dist/
+*.key
+*.pem
+*.p12
+panel.conf
+panel_initial_credentials.txt

@@ -1,0 +1,10 @@
+--- a/drivers/watchdog/sp805_wdt.c
++++ b/drivers/watchdog/sp805_wdt.c
+@@ -280,7 +280,6 @@ static int sp805_wdt_probe(struct amba_device *adev, const struct amba_id *id)
+ 
+ 	watchdog_set_restart_priority(&wdt->wdd, 128);
+ 	watchdog_stop_on_unregister(&wdt->wdd);
+-	watchdog_stop_on_reboot(&wdt->wdd);
+ 
+ 	/*
+ 	 * If 'timeout-sec' devicetree property is specified, use that.

@@ -1,0 +1,14 @@
+[package]
+name = "hg680-health"
+version = "0.1.0"
+edition = "2021"
+description = "Low-memory health/commit + SP805 watchdog feeder for HG680-KF A/B OTA"
+license = "AGPL-3.0-or-later"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+

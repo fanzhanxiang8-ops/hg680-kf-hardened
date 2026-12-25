@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HG680 Cloud Console</title>
+<style>
+:root{--bg:#0b1220;--panel:#111b2e;--panel2:#17233a;--line:#253451;--txt:#e6edf7;--muted:#8ea2c0;--acc:#3b82f6;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,"Segoe UI","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--txt)}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:8px 14px;background:var(--acc);color:#fff}button.ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}button.danger{background:#b91c1c}button:disabled{opacity:.5;cursor:wait}
+input,select{font:inherit;background:#0a1424;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:9px 11px;width:100%}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(900px 500px at 20% 0,#172b52 0,#0b1220 60%)}
+.loginbox{width:360px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:30px;box-shadow:0 20px 60px #0008}.loginbox h1{font-size:21px;margin:0 0 4px}.sub{color:var(--muted);margin-bottom:20px}.field{margin-bottom:13px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}.err{color:#fca5a5;min-height:20px;margin-top:8px}
+.shell{display:none;min-height:100vh}.top{height:58px;border-bottom:1px solid var(--line);background:#0e1728;display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:5}
+.brand{font-weight:700;font-size:17px;letter-spacing:.3px}.brand span{color:var(--acc)}.topright{display:flex;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+.layout{display:flex}.side{width:196px;flex:0 0 196px;padding:18px 12px;border-right:1px solid var(--line);min-height:calc(100vh - 58px)}
+.nav{padding:9px 12px;border-radius:7px;color:#b8c7df;margin-bottom:4px;cursor:pointer;font-size:13px}.nav.on{background:#1d3358;color:#fff}.nav:hover{background:var(--panel2)}
+.main{flex:1;padding:20px 24px;max-width:1400px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px 17px}.card .k{color:var(--muted);font-size:12px;margin-bottom:4px}.card .v{font-size:24px;font-weight:650;letter-spacing:.2px}.card .s{color:var(--muted);font-size:12px;margin-top:4px}
+.section{display:none}.section.on{display:block}.panelbox{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:16px}.panelbox h2{font-size:15px;margin:0 0 12px}
+.row{display:flex;gap:16px;flex-wrap:wrap}.col{flex:1;min-width:280px}.kv{display:grid;grid-template-columns:150px 1fr;gap:7px 12px;font-size:13px}.kv .key{color:var(--muted);word-break:break-word}.kv .val{overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px 9px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:500;font-size:12px}tr:last-child td{border-bottom:0}
+.pill{display:inline-block;border-radius:99px;padding:1px 8px;font-size:11px;font-weight:600}.ok{background:#123a26;color:#4ade80}.bad{background:#451a1a;color:#fca5a5}.warn{background:#3b2a12;color:#fbbf24}.muted{color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}pre{background:#08101d;border:1px solid var(--line);border-radius:7px;padding:12px;overflow:auto;max-height:420px;white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,Consolas,monospace;color:#cbd5e1;min-height:100px}
+.notice{border:1px solid #25406d;background:#112344;color:#b9d4ff;border-radius:7px;padding:9px 12px;font-size:12px;margin-bottom:12px}.msg{min-height:20px;color:#93c5fd;margin-top:8px;white-space:pre-wrap}
+.bar{height:6px;background:#23324a;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}.bar.t i{background:var(--warn)}
+@media(max-width:760px){.side{display:none}.main{padding:14px}.kv{grid-template-columns:120px 1fr}}
+</style></head><body>
+<div class="login" id="login"><div class="loginbox"><h1><span style="color:#60a5fa">HG680</span> Cloud Console</h1><div class="sub">HG680-KF 轻量服务器管理面板</div>
+<div class="field"><label>用户名</label><input id="u" value="admin" autocomplete="username"></div>
+<div class="field"><label>密码</label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"><button style="width:100%;margin-top:14px" id="loginbtn" onclick="doLogin()">登录控制台</button></div>
+<div class="err" id="lerr"></div><div class="sub" style="margin:16px 0 0;font-size:12px">仅本机 SSH 隧道访问 · PBKDF2 密码校验 · 会话 12 小时</div></div></div>
+<div class="shell" id="app"><div class="top"><div class="brand">HG680 <span>Cloud Console</span></div><div class="topright"><span id="topmeta">—</span><button class="ghost" onclick="load()">刷新</button><button class="ghost" onclick="logout()">退出</button></div></div>
+<div class="layout"><div class="side"><div class="nav on" data-s="ov" onclick="tab(this,'ov')">概览</div><div class="nav" data-s="ab" onclick="tab(this,'ab')">A/B 槽与 OTA</div><div class="nav" data-s="svc" onclick="tab(this,'svc')">服务与网络</div><div class="nav" data-s="fw" onclick="tab(this,'fw')">防火墙</div><div class="nav" data-s="logs" onclick="tab(this,'logs')">日志</div><div class="nav" data-s="pwd" onclick="tab(this,'pwd')">修改密码</div></div>
+<div class="main">
+<div class="msg" id="msg"></div>
+<div class="section on" id="s-ov"><div class="cards" id="cards"></div>
+ <div class="row"><div class="col panelbox"><h2>系统信息</h2><div class="kv" id="sysinfo"></div></div><div class="col panelbox"><h2>存储</h2><div id="disks"></div></div></div>
+ <div class="panelbox"><h2>健康守护最近日志</h2><pre id="healthtail"></pre></div></div>
+<div class="section" id="s-ab"><div class="notice">A/B 升级采用 standby-only：更新只写备用槽，重启后进入 trial，健康检查通过自动 commit，失败自动回滚。可在下方上传 OTA Bundle 四件套，或对已放置到 <code>/data/ota_&lt;name&gt;/</code> 的 bundle 直接点击 Stage 到 standby。</div>
+ <div class="row"><div class="col panelbox"><h2>A/B 状态</h2><div class="kv" id="abinfo"></div><div class="actions"><button class="ghost" onclick="backupNow()">立即备份配置</button><button class="ghost" onclick="reloadFw()">重载防火墙</button><button class="danger" onclick="askReboot()">重启系统</button></div></div>
+ <div class="col panelbox"><h2>可用 OTA Bundle</h2><div id="bundles"></div></div></div>
+ <div class="panelbox"><h2>上传新 OTA Bundle</h2><div class="notice">选择同一版本的 manifest、Image、dtb、rootfs.ext4 四个文件。浏览器会逐个流式上传到盒子，新目录名为 ota_时间戳；上传完成后回到上面的 Bundle 列表点“Stage 到 standby”。上传需要 rootfs 镜像 ≤512MiB；stage 时还会校验 manifest SHA256 与 e2fsck。</div>
+ <div class="row"><div class="col"><div class="field"><label>manifest</label><input type="file" id="up_manifest"></div><div class="field"><label>Image (内核)</label><input type="file" id="up_Image"></div></div><div class="col"><div class="field"><label>dtb</label><input type="file" id="up_dtb"></div><div class="field"><label>rootfs.ext4 (≤512MiB)</label><input type="file" id="up_rootfs"></div></div></div>
+ <div class="actions"><button id="upbtn" onclick="uploadBundle()">上传并创建 OTA Bundle</button></div><div class="msg" id="uploadmsg"></div><pre id="uploadout">尚未上传…</pre></div>
+ <div class="panelbox"><h2>操作输出</h2><pre id="opout">等待操作…</pre></div></div>
+<div class="section" id="s-svc"><div class="panelbox"><h2>服务进程 / 资源</h2><table><thead><tr><th>服务</th><th>状态</th><th>PID</th><th>RSS (KiB)</th></tr></thead><tbody id="svcbody"></tbody></table></div>
+ <div class="panelbox"><h2>网络</h2><div class="kv" id="netinfo"></div></div></div>
+<div class="section" id="s-fw"><div class="panelbox"><h2>主机防火墙</h2><div class="kv" id="fwinfo"></div><div class="actions"><button class="ghost" onclick="reloadFw()">重载 /etc/nftables.nft</button></div><div class="notice" style="margin-top:14px">入站默认 DROP；允许 loopback、已建立连接、DHCP 回包、必要 ICMPv6、SSH 新建连接限速 6/min；hg680d 8080 仅 ULA；面板 8080 仅 RFC1918 局域网 IPv4。</div></div></div>
+<div class="section" id="s-logs"><div class="panelbox"><h2>日志查看器</h2><div style="display:flex;gap:10px;max-width:520px"><select id="logsel"><option value="health">hg680-health 健康日志</option><option value="alerts">监控告警 alerts.log</option><option value="metrics">监控采样 metrics.csv</option><option value="monitor">hg680-monitor 日志</option><option value="supervisor">supervisor 日志</option><option value="loader">Loader 启动日志</option><option value="nft">nftables 加载日志</option><option value="ntpd">ntpd 校时日志</option><option value="hg680d">hg680d 日志</option><option value="udhcpc">DHCPv4 日志</option><option value="udhcpc6">DHCPv6 日志</option><option value="dhcp-launcher">DHCP 启动器日志</option><option value="panel">panel 日志</option><option value="dropbear">dropbear 日志</option><option value="dmesg">内核 dmesg</option></select><button onclick="loadLog()">加载</button></div><pre id="logtext">选择日志后点击加载…</pre></div></div>
+<div class="section" id="s-pwd"><div class="panelbox" style="max-width:480px"><h2>修改面板登录密码</h2><div class="notice">修改成功后所有会话立即失效，需要用新密码重新登录。新密码至少12位，建议使用随机生成的字母数字组合并保存好。</div><div class="field"><label>当前密码</label><input id="pwcur" type="password" autocomplete="current-password"></div><div class="field"><label>新密码（至少12位）</label><input id="pwnew" type="password" autocomplete="new-password"></div><div class="field"><label>确认新密码</label><input id="pwnew2" type="password" autocomplete="new-password"></div><button onclick="changePw()" id="pwbtn">修改密码</button><div class="msg" id="pwmsg"></div></div></div>
+</div></div></div>
+<script>
+let csrf='',timer=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gb=k=>(k/1048576).toFixed(3)+' GB';
+const pct=(a,b)=>b?((a/b)*100).toFixed(2)+'%':'—';
+function msg(t){$('msg').textContent=t||'';if(t)setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent=''},6000)}
+async function api(path,opt={}){let r=await fetch(path,{...opt,headers:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{}),...(opt.headers||{})},credentials:'same-origin'});let j;try{j=await r.json()}catch(e){j={ok:false,message:'HTTP '+r.status}}if(r.status===401&&path!=='/api/login'){showLogin();}return j}
+async function doLogin(){$('lerr').textContent='';$('loginbtn').disabled=true;try{let j=await api('/api/login',{method:'POST',body:JSON.stringify({username:$('u').value,password:$('p').value})});if(j.ok){csrf=j.csrf;$('login').style.display='none';$('app').style.display='block';load();clearInterval(timer);timer=setInterval(load,5000)}else $('lerr').textContent=j.message||'登录失败'}catch(e){$('lerr').textContent='连接失败: '+e}finally{$('loginbtn').disabled=false}}
+function showLogin(){clearInterval(timer);$('app').style.display='none';$('login').style.display='flex';$('p').value=''}
+async function logout(){try{await api('/api/logout',{method:'POST',body:'{}'})}catch(e){}csrf='';showLogin()}
+function tab(el,s){document.querySelectorAll('.nav').forEach(n=>n.classList.remove('on'));el.classList.add('on');document.querySelectorAll('.section').forEach(x=>x.classList.remove('on'));$('s-'+s).classList.add('on')}
+function kv(el,arr){$(el).innerHTML=arr.map(([k,v])=>`<div class="key">${esc(k)}</div><div class="val">${v}</div>`).join('')}
+async function load(){try{let d=await api('/api/status');if(!d.ok)return;let m=d.mem,usePct=pct(m.used_kb,m.total_kb),temp=d.temp_c??'—';let tempPct=d.temp_c?Math.min(100,d.temp_c/88*100):0;
+ $('topmeta').textContent=`${d.hostname} · ${d.date}`;
+ $('cards').innerHTML=`
+ <div class="card"><div class="k">SoC 温度</div><div class="v">${esc(temp)}℃</div><div class="s">critical 88℃ · 当前占 ${tempPct.toFixed(1)}%</div><div class="bar t"><i style="width:${tempPct}%"></i></div></div>
+ <div class="card"><div class="k">内存已用</div><div class="v">${gb(m.used_kb)}</div><div class="s">${usePct} of ${gb(m.total_kb)} · 可用 ${gb(m.available_kb)}</div><div class="bar"><i style="width:${Math.max(1,parseFloat(usePct))}%"></i></div></div>
+ <div class="card"><div class="k">系统负载 load1</div><div class="v">${esc(d.load[0])}</div><div class="s">5m ${esc(d.load[1])} · 15m ${esc(d.load[2])} · 4核 A55</div></div>
+ <div class="card"><div class="k">运行时间</div><div class="v">${Math.floor(d.uptime_s/3600)}h ${Math.floor(d.uptime_s%3600/60)}m</div><div class="s">${Math.floor(d.uptime_s)} 秒</div></div>
+ <div class="card"><div class="k">A/B 当前槽</div><div class="v">Slot ${esc(d.ab.active).toUpperCase()}</div><div class="s">${d.ab.trial?'trial '+esc(d.ab.trial):'已提交'} · A ${d.ab.good_a?'<span class="pill ok">good</span>':'<span class="pill bad">bad</span>'} B ${d.ab.good_b?'<span class="pill ok">good</span>':'<span class="pill bad">bad</span>'}</div></div>
+ <div class="card"><div class="k">防火墙 / 看门狗</div><div class="v">${d.firewall.loaded?'<span class="pill ok">nft DROP</span>':'<span class="pill bad">未加载</span>'}</div><div class="s">watchdog ${esc(d.watchdog.state)} · timeout ${esc(d.watchdog.timeout)}s</div></div>`;
+ kv('sysinfo',[['主机名',esc(d.hostname)],['内核',esc(d.kernel)],['系统版本',esc(d.release)],['UTC 时间',esc(d.date)],['当前启动标记',esc(d.current)],['看门狗',esc(d.watchdog.state)+' / '+esc(d.watchdog.timeout)+'s'],['健康守护日志',`<a href="#" onclick="tab(document.querySelector('[data-s=logs]'),'logs');return false" style="color:#60a5fa">查看日志</a>`]]);
+ $('disks').innerHTML='<table><thead><tr><th>挂载点</th><th>文件系统</th><th>已用</th><th>可用</th><th>使用率</th></tr></thead><tbody>'+d.disks.map(x=>`<tr><td>${esc(x.mount)}</td><td>${esc(x.fs)}</td><td>${gb(x.used_kb)}</td><td>${gb(x.avail_kb)}</td><td>${esc(x.pct)} <span class="muted">of ${gb(x.total_kb)}</span></td></tr>`).join('')+'</tbody></table>';
+ $('healthtail').textContent=d.health_tail||'(no log)';
+ kv('abinfo',[['active',esc(d.ab.active)],['trial',esc(d.ab.trial||'—')],['tries',`${esc(d.ab.tries)} / ${esc(d.ab.max_tries)}`],['good_a / good_b',`${d.ab.good_a} / ${d.ab.good_b}`],['version_a',esc(d.ab.version_a)],['version_b',esc(d.ab.version_b)],['本次启动标记',esc(d.current)]]);
+ $('bundles').innerHTML=d.bundles.length?'<table><thead><tr><th>Bundle</th><th>版本</th><th></th></tr></thead><tbody>'+d.bundles.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.version)}</td><td><button onclick="stage('${esc(b.name)}',this)">Stage 到 standby</button></td></tr>`).join('')+'</tbody></table>':'<div class="muted">暂无可用 bundle。把新 bundle 放到 /data/ota_&lt;name&gt;/（含 manifest/Image/dtb/rootfs.ext4）后刷新。</div>';
+ $('svcbody').innerHTML=d.services.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.running?'<span class="pill ok">RUNNING</span>':'<span class="pill bad">STOPPED</span>'}</td><td>${s.pid??'—'}</td><td>${s.rss_kb||'—'}</td></tr>`).join('');
+ kv('netinfo',[['eth0',esc(d.net.eth0)],['IPv4',esc(d.net.ipv4)],['IPv6',esc(d.net.ipv6)]]);
+ kv('fwinfo',[['状态',d.firewall.loaded?'<span class="pill ok">已加载 table inet hg680</span>':'<span class="pill bad">未加载</span>'],['input policy',esc(d.firewall.policy)],['规则文件','/etc/nftables.nft'],['加载日志','/var/log/nftables-load.log']]);
+ }catch(e){$('msg').textContent='刷新失败: '+e}}
+async function act(action,confirmText){if(confirmText&&!confirm(confirmText))return; $('opout').textContent='执行 '+action+'…';let j=await api('/api/action',{method:'POST',body:JSON.stringify({action})});$('opout').textContent=(j.ok?'OK: ':'ERROR: ')+(j.message||'');if(action==='reload_firewall')load()}
+function askReboot(){act('reboot','确认重启盒子？正在运行的服务会短暂中断。重启后需重新登录面板。')}
+function backupNow(){act('backup')}
+function reloadFw(){act('reload_firewall')}
+async function stage(name,btn){if(!confirm('确认把 '+name+' stage 到 standby 槽？写入完成后需要重启才会 trial；失败会自动回滚。'))return;btn.disabled=true;btn.textContent='处理中…';$('opout').textContent='正在校验并写入 standby，大约需要20秒…';let j=await api('/api/ota/stage',{method:'POST',body:JSON.stringify({bundle:name})});$('opout').textContent=(j.ok?'STAGED: ':'ERROR: ')+(j.message||'');btn.disabled=false;btn.textContent='Stage 到 standby';load()}
+async function uploadBundle(){
+ const map=[['manifest','up_manifest'],['Image','up_Image'],['dtb','up_dtb'],['rootfs.ext4','up_rootfs']];let files=[];
+ for(const [name,id] of map){let f=$(id).files[0];if(!f){$('uploadmsg').textContent='请选择全部4个文件：manifest、Image、dtb、rootfs.ext4（缺少 '+name+'）';return;}files.push([name,f])}
+ const bundle='ota_'+Date.now();let out='目标目录: /data/'+bundle+'/\n';$('uploadout').textContent=out;$('uploadmsg').textContent='上传中，请勿关闭页面…';$('upbtn').disabled=true;
+ try{
+  for(const [name,id] of map){let file=files.find(x=>x[0]===name)[1];out+='上传 '+name+' ('+ (file.size/1048576).toFixed(2)+' MiB)…\n';$('uploadout').textContent=out;let r=await fetch('/api/ota/upload?bundle='+encodeURIComponent(bundle)+'&file='+encodeURIComponent(name),{method:'POST',body:file,headers:{'X-CSRF-Token':csrf,'Content-Type':'application/octet-stream'},credentials:'same-origin'}).then(x=>x.json().catch(()=>({ok:false,message:'HTTP'+x.status})));if(!r.ok){throw new Error(name+': '+(r.message||'上传失败'))}out+='  OK: '+r.message+'\n';$('uploadout').textContent=out;}
+  $('uploadmsg').textContent='上传完成！请在 Bundle 列表点击 Stage 到 standby。';out+='\n全部上传完成。\n';$('uploadout').textContent=out;load();$('upbtn').disabled=false;
+ }catch(e){$('uploadmsg').textContent='上传失败: '+(e.message||e);out+='ERROR: '+(e.message||e);$('uploadout').textContent=out;$('upbtn').disabled=false}
+}
+async function loadLog(){let name=$('logsel').value;$('logtext').textContent='加载中…';let j=await api('/api/logs',{method:'POST',body:JSON.stringify({name})});$('logtext').textContent=j.ok?(j.text||'(空)'):('ERROR: '+j.message)}
+async function changePw(){let cur=$('pwcur').value,nu=$('pwnew').value,nu2=$('pwnew2').value;if(nu.length<12){$('pwmsg').textContent='新密码至少12位';return}if(nu!==nu2){$('pwmsg').textContent='两次输入的新密码不一致';return}if(!confirm('确认修改密码？修改后需要用新密码重新登录。'))return;$('pwbtn').disabled=true;$('pwmsg').textContent='提交中…';let j=await api('/api/password',{method:'POST',body:JSON.stringify({current:cur,new:nu})});$('pwmsg').textContent=j.message||'';$('pwbtn').disabled=false;if(j.ok){alert('密码已修改成功，请用新密码重新登录');csrf='';showLogin();$('p').value='';$('pwmsg').textContent=''}}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&$('login').style.display!=='none')doLogin()});
+</script></body></html>

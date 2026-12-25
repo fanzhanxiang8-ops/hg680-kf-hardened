@@ -1,0 +1,6 @@
+		tsensor: thermal-sensor@f8a23028 {
+			compatible = "hisilicon,hi3798mv320-tsensor";
+			reg = <0x0 0xf8a23028 0x0 0x1c>;
+			#thermal-sensor-cells = <0>;
+		};
+

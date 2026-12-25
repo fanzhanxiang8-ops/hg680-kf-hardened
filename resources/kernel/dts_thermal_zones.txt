@@ -1,0 +1,25 @@
+	thermal-zones {
+		soc-thermal {
+			polling-delay = <200>;
+			polling-delay-passive = <50>;
+			thermal-sensors = <&tsensor>;
+			trips {
+				trip-passive0 {
+					temperature = <68000>;
+					hysteresis = <1000>;
+					type = "passive";
+				};
+				trip-hot {
+					temperature = <86000>;
+					hysteresis = <1000>;
+					type = "hot";
+				};
+				trip-critical {
+					temperature = <88000>;
+					hysteresis = <1000>;
+					type = "critical";
+				};
+			};
+		};
+	};
+

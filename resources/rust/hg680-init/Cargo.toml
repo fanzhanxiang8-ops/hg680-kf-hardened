@@ -1,0 +1,14 @@
+[package]
+name = "hg680-init"
+version = "0.1.0"
+edition = "2021"
+description = "Tiny static Rust PID 1 for HG680-KF headless bring-up: mounts pseudo-filesystems, prints hardware/IPv6 status to serial"
+license = "AGPL-3.0-or-later"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+

@@ -1,0 +1,14 @@
+[package]
+name = "hg680d"
+version = "0.1.0"
+edition = "2021"
+description = "Headless box daemon for FiberHome HG680-KF (Hi3798MV320): MAC setup, health, status and recovery hooks"
+license = "AGPL-3.0-or-later"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+

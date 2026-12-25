@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HG680-KF · 轻量公网节点</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b1020;color:#e6edf7;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:56px 22px}
+.badge{display:inline-block;border:1px solid #2a4b7c;background:#10213a;color:#7cc4ff;border-radius:999px;padding:4px 12px;font-size:13px}
+h1{font-size:34px;margin:18px 0 8px}
+p{color:#a8b7cc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:28px 0}
+.card{background:#121a2e;border:1px solid #1f2d4a;border-radius:14px;padding:16px}
+.k{color:#8296b3;font-size:13px}.v{font-size:20px;font-weight:650;margin-top:4px}
+button{background:#1d6fe0;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-size:15px;cursor:pointer}
+button:hover{background:#2b82f5}
+pre{background:#0d1527;border:1px solid #1f2d4a;border-radius:12px;padding:14px;overflow:auto;color:#9fe3b5}
+a{color:#7cc4ff}
+.foot{margin-top:30px;color:#6f84a2;font-size:13px}
+</style>
+</head>
+<body><div class="wrap">
+<span class="badge">● 公网 HTTPS 节点在线</span>
+<h1>HG680-KF 轻量公网节点</h1>
+<p>这是一台经过加固的低内存 IPv6 家用盒子：Rust 静态服务 + A/B 自愈 + nftables 默认拒绝 + 非 root 运行。当前页面通过免费 HTTPS 反向隧道（Serveo）对外提供；管理面板与 SSH 不在公网暴露。</p>
+<div class="grid">
+<div class="card"><div class="k">服务</div><div class="v">hg680-public</div></div>
+<div class="card"><div class="k">类型</div><div class="v">只读静态 + 健康 API</div></div>
+<div class="card"><div class="k">运行权限</div><div class="v">非 root ops</div></div>
+<div class="card"><div class="k">公网入口</div><div class="v">HTTPS (Tunnel)</div></div>
+</div>
+<p><button onclick="check()">刷新健康状态</button></p>
+<pre id="out">点击按钮获取 /healthz …</pre>
+<p>健康接口：<a href="/healthz">/healthz</a> · 服务信息：<a href="/api/info">/api/info</a></p>
+<div class="foot">安全说明：此节点不提供上传/登录/管理接口；面板仅允许 LAN SSH 隧道访问。Serveo 为免费临时子域名，隧道重启后地址会变化，匿名免费版可能先显示 Serveo 浏览器警告页。</div>
+</div>
+<script>
+async function check(){const o=document.getElementById('out');o.textContent='检查中…';try{const r=await fetch('/healthz',{cache:'no-store'});o.textContent='HTTP '+r.status+'\n'+JSON.stringify(await r.json(),null,2)}catch(e){o.textContent='请求失败: '+e}}
+check();
+</script>
+</body></html>
