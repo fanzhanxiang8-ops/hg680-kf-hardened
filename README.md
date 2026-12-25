@@ -75,4 +75,9 @@ resources/
 
 ## License
 
-代码/补丁的上游许可以其文件头/清单为准（示例：内核补丁 GPL-2.0，Rust crate 的 Cargo.toml 声明 AGPL-3.0-or-later；文档默认未授权，待项目作者最终确认发布许可）。公开使用前请阅读各文件自带许可并自行确认合规。
+- **Rust 源码**（`resources/rust/**`）：**AGPL-3.0-or-later**（各 Cargo.toml 已声明；根 `LICENSE` 为 AGPLv3 全文）；
+- **内核补丁/thermal 驱动/DTS/内核配置**（`resources/kernel/**`）：**GPL-2.0**（`LICENSES/GPL-2.0.txt`）；
+- **文档**（`README.md`、`docs/**`）：**CC-BY-4.0**（`LICENSES/CC-BY-4.0.txt`，署名 “HG680-KF Hardened contributors” + 仓库链接）；
+- **项目自有脚本/配置示例**（`resources/linux_port`、`build`、`boot`、`panel`、`public-service`、`tools`）：**AGPL-3.0-or-later**。
+
+完整分目录说明见 [`LICENSING.md`](LICENSING.md)。若某文件自带不同版权/许可声明，以该文件为准。

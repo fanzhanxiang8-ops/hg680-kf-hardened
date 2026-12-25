@@ -71,8 +71,9 @@ doas /usr/local/bin/hg680-ota verify --bundle /path/to/bundle
 - 面板国际化/更细权限/审计日志、2FA；
 - 测试套件：Rust单元/集成/fuzz、OTA签名负向测试、网络边界回归。
 
-## 5. 贡献与许可提醒
+## 5. 贡献与许可
 
 - 本仓库教程/脚本/源码来自个人研究；不同硬件批次需自行验证；
 - 上游内核/驱动/第三方工具保留其各自许可；本仓库未包含原厂固件/闭源 blobs/设备备份；
-- **在公开发布/再分发前，请项目作者确认并补充 LICENSE**：建议 Rust 原创代码选择明确开源许可（如你当前 Cargo.toml 声明的 AGPL-3.0-or-later 或 MIT/Apache-2.0），内核补丁遵循 GPL-2.0，文档选 CC-BY-4.0/MIT 等；不要提交来源不明/专有固件。
+- 本项目采用分目录许可：Rust 源码 **AGPL-3.0-or-later**；内核补丁/thermal驱动/DTS/内核配置 **GPL-2.0**；文档 **CC-BY-4.0**；项目自有脚本/配置 **AGPL-3.0-or-later**；详见根 `LICENSE`、`LICENSING.md`、`LICENSES/`；
+- 提交贡献前请确认你有权按相应许可提交，且不要提交来源不明/专有固件、设备备份或任何密钥/凭据。
